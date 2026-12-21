@@ -427,6 +427,7 @@ class NightLightWindow(QMainWindow):
                 self.overlay.disable()
                 QMessageBox.warning(self, "שגיאה בעדכון המסנן", str(exc))
         self._save_settings()
+        self._update_status()
 
     def _selected_days(self):
         return {day for day, check in self.day_checks.items() if check.isChecked()}

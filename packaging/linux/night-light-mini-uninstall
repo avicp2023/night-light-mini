@@ -1,0 +1,32 @@
+#!/bin/sh
+set -eu
+
+TITLE="הסרת Night Light Mini"
+MESSAGE="האם להסיר את Night Light Mini מהמחשב?\n\nהפעולה תסיר את התוכנה ואת קיצורי הדרך שלה."
+
+if command -v zenity >/dev/null 2>&1; then
+    zenity --question --title="$TITLE" --text="$MESSAGE" || exit 0
+elif command -v kdialog >/dev/null 2>&1; then
+    kdialog --title "$TITLE" --yesno "$MESSAGE" || exit 0
+else
+    printf '%s\n' "כדי להסיר את התוכנה, פתח מסוף והריץ: sudo apt remove night-light-mini" >&2
+    exit 1
+fi
+
+if ! command -v pkexec >/dev/null 2>&1; then
+    if command -v zenity >/dev/null 2>&1; then
+        zenity --error --title="$TITLE" --text="לא נמצא pkexec. אפשר להסיר דרך המסוף בפקודה: sudo apt remove night-light-mini"
+    fi
+    exit 1
+fi
+
+if pkexec /usr/bin/apt-get remove -y night-light-mini; then
+    if command -v zenity >/dev/null 2>&1; then
+        zenity --info --title="$TITLE" --text="Night Light Mini הוסרה מהמחשב."
+    fi
+else
+    if command -v zenity >/dev/null 2>&1; then
+        zenity --error --title="$TITLE" --text="ההסרה לא הושלמה. אפשר לנסות דרך המסוף: sudo apt remove night-light-mini"
+    fi
+    exit 1
+fi

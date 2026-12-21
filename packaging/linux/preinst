@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+
+# Stop an older running copy before replacing its executable during an upgrade.
+if command -v pkill >/dev/null 2>&1; then
+    pkill -TERM -f '(^|/)night-light-mini([[:space:]]|$)' 2>/dev/null || true
+fi
+
+exit 0
