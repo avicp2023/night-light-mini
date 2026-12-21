@@ -281,7 +281,6 @@ class NightLightWindow(QMainWindow):
         options_layout = QVBoxLayout(options)
         options_layout.setSpacing(10)
         self.startup_checkbox = QCheckBox("הפעל את התוכנה אוטומטית בכניסה למחשב")
-        self.startup_checkbox.setWordWrap(True)
         self.startup_checkbox.toggled.connect(self._startup_toggled)
         options_layout.addWidget(self.startup_checkbox)
         shortcut = QPushButton("צור קיצור דרך בשולחן העבודה")
