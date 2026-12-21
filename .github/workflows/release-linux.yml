@@ -1,0 +1,64 @@
+name: Publish Linux Release 0.01
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-linux.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build and publish Linux
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install Linux system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-6 libxext6 libxcb-cursor0 libxkbcommon-x11-0
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller pytest
+
+      - name: Run schedule tests
+        run: python -m pytest -q
+
+      - name: Build Linux executable
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile \
+            --name NightLightMini main.py
+          chmod +x dist/NightLightMini
+
+      - name: Publish GitHub Release 0.01
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.01
+          name: '0.01'
+          target_commitish: \${{ github.sha }}
+          body: |
+            Night Light Mini – גרסה 0.01 (Linux)
+
+            קובץ הפעלה ל-Linux Mint Cinnamon בסביבת X11 (Xorg).
+            נדרשת סביבת X11; Wayland אינו נתמך בגרסה זו.
+
+            ההגדרות נשמרות במחשב המקומי. אין צורך בחיבור לאינטרנט.
+            זוהי גרסת ניסיון ראשונית; יש לבדוק את פעולת המסנן במחשב לפני שימוש קבוע.
+          draft: false
+          prerelease: true
+          make_latest: false
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          files: dist/NightLightMini

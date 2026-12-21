@@ -48,12 +48,12 @@ jobs:
         if: runner.os == 'Windows'
         run: >-
           python -m PyInstaller --noconfirm --clean --onefile --windowed
-          --name NightLightMini main.py
+          --name NightLightMini --collect-all PySide6 main.py
       - name: Build Linux executable
         if: runner.os == 'Linux'
         run: >-
           python -m PyInstaller --noconfirm --clean --onefile
-          --name NightLightMini main.py
+          --name NightLightMini --collect-all PySide6 main.py
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
