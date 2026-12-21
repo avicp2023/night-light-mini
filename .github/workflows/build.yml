@@ -37,7 +37,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libx11-6 libxext6 libxcb-cursor0 libxkbcommon-x11-0
+          sudo apt-get install -y libx11-6 libxext6 libegl1 libxcb-cursor0 libxkbcommon-x11-0
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
