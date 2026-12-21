@@ -4,12 +4,13 @@ from __future__ import annotations
 import logging
 from datetime import datetime
 
-from PySide6.QtCore import Qt, QTimer, QTime
+from PySide6.QtCore import Qt, QTimer, QTime, QEvent
 from PySide6.QtGui import QAction, QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QGridLayout, QGroupBox, QHBoxLayout, QLabel,
     QMainWindow, QMessageBox, QPushButton, QSlider, QSystemTrayIcon,
-    QTimeEdit, QVBoxLayout, QWidget, QMenu,
+    QTimeEdit, QVBoxLayout, QWidget, QMenu, QScrollArea, QFrame,
+    QSizePolicy,
 )
 
 from .overlay import OverlayManager
@@ -21,6 +22,8 @@ DAYS = [("ב׳", 0), ("ג׳", 1), ("ד׳", 2), ("ה׳", 3), ("ו׳", 4), ("שב�
 
 
 class NightLightWindow(QMainWindow):
+    """Resizable settings window with a scrollable content area."""
+
     def __init__(self, overlay: OverlayManager, settings, start_in_background=False):
         super().__init__()
         self.overlay = overlay
@@ -28,8 +31,8 @@ class NightLightWindow(QMainWindow):
         self._closing_for_exit = False
         self.setWindowTitle("Night Light Mini")
         self.setWindowIcon(make_icon(False))
-        self.setFixedSize(420, 590)
         self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        self._set_initial_window_size()
         self._build_ui()
         self._build_tray()
         self._load_settings()
@@ -39,50 +42,169 @@ class NightLightWindow(QMainWindow):
         self.schedule_timer.timeout.connect(self._apply_schedule)
         self.schedule_timer.start()
         self._apply_schedule(initial=True)
+        self._sync_maximize_button()
         if not start_in_background or not self.tray.isVisible():
             self.show()
 
+    def _set_initial_window_size(self):
+        """Choose a comfortable default size without exceeding the screen."""
+        screen = QApplication.primaryScreen()
+        available = screen.availableGeometry() if screen else None
+
+        if available is None:
+            min_width, min_height = 600, 680
+            width, height = 740, 800
+        else:
+            min_width = max(420, min(600, available.width() - 40))
+            min_height = max(460, min(650, available.height() - 40))
+            width = max(min_width, min(760, int(available.width() * 0.55)))
+            height = max(min_height, min(840, int(available.height() * 0.93)))
+
+        # A minimum size keeps Hebrew labels and controls from being crushed.
+        # Normal window-manager borders remain enabled for mouse-drag resizing.
+        self.setMinimumSize(min_width, min_height)
+        self.resize(width, height)
+
+        if available is not None:
+            frame = self.frameGeometry()
+            frame.moveCenter(available.center())
+            self.move(frame.topLeft())
+
     def _build_ui(self):
         self.setStyleSheet("""
-            QMainWindow, QWidget { background:#f4f7fb; color:#1e293b; font-family:'Segoe UI','Noto Sans Hebrew',sans-serif; font-size:10pt; }
-            QGroupBox { background:white; border:1px solid #dce4ee; border-radius:12px; margin-top:12px; padding:12px; font-weight:600; }
-            QGroupBox::title { subcontrol-origin:margin; right:14px; padding:0 5px; color:#334155; }
-            QLabel#muted { color:#64748b; font-size:9pt; }
-            QLabel#status { background:#e8eef5; color:#475569; border-radius:10px; padding:8px 12px; font-weight:600; }
-            QPushButton { background:#e8eef5; color:#243447; border:0; border-radius:9px; padding:9px 12px; font-weight:600; }
+            QMainWindow, QWidget {
+                background:#f4f7fb;
+                color:#1e293b;
+                font-family:'Segoe UI','Noto Sans Hebrew',sans-serif;
+                font-size:11pt;
+            }
+            QScrollArea { border:0; background:#f4f7fb; }
+            QGroupBox {
+                background:white;
+                border:1px solid #dce4ee;
+                border-radius:13px;
+                margin-top:17px;
+                padding:15px 14px 13px 14px;
+                font-weight:600;
+            }
+            QGroupBox::title {
+                subcontrol-origin:margin;
+                right:15px;
+                padding:0 6px;
+                color:#334155;
+            }
+            QLabel#muted { color:#64748b; font-size:10pt; }
+            QLabel#status {
+                background:#e8eef5;
+                color:#475569;
+                border-radius:10px;
+                padding:11px 14px;
+                font-weight:600;
+                min-height:24px;
+            }
+            QPushButton {
+                background:#e8eef5;
+                color:#243447;
+                border:0;
+                border-radius:9px;
+                padding:10px 14px;
+                min-height:40px;
+                font-weight:600;
+            }
             QPushButton:hover { background:#dbe6f2; }
-            QPushButton#toggle { background:#2563a6; color:white; font-size:12pt; padding:13px; }
+            QPushButton#toggle {
+                background:#2563a6;
+                color:white;
+                font-size:13pt;
+                padding:14px;
+                min-height:50px;
+            }
             QPushButton#toggle:checked { background:#b7791f; }
-            QSlider::groove:horizontal { height:6px; background:#dbe4ee; border-radius:3px; }
-            QSlider::sub-page:horizontal { background:#d69b43; border-radius:3px; }
-            QSlider::handle:horizontal { background:white; border:2px solid #c58a34; width:16px; margin:-6px 0; border-radius:8px; }
-            QTimeEdit { background:#f8fafc; border:1px solid #d8e1eb; border-radius:7px; padding:6px; min-width:82px; }
+            QPushButton#windowSize {
+                background:#e6edf5;
+                color:#23446a;
+                min-width:125px;
+                min-height:42px;
+            }
+            QPushButton#windowSize:hover { background:#d5e2ef; }
+            QCheckBox { spacing:9px; min-height:34px; }
+            QCheckBox::indicator { width:19px; height:19px; }
+            QSlider::groove:horizontal {
+                height:8px;
+                background:#dbe4ee;
+                border-radius:4px;
+            }
+            QSlider::sub-page:horizontal { background:#d69b43; border-radius:4px; }
+            QSlider::handle:horizontal {
+                background:white;
+                border:2px solid #c58a34;
+                width:19px;
+                margin:-7px 0;
+                border-radius:10px;
+            }
+            QTimeEdit {
+                background:#f8fafc;
+                border:1px solid #d8e1eb;
+                border-radius:8px;
+                padding:7px 9px;
+                min-width:104px;
+                min-height:38px;
+                font-size:12pt;
+            }
         """)
 
         central = QWidget()
-        root = QVBoxLayout(central)
-        root.setContentsMargins(18, 16, 18, 16)
-        root.setSpacing(10)
+        outer = QVBoxLayout(central)
+        outer.setContentsMargins(16, 14, 16, 12)
+        outer.setSpacing(10)
 
+        # This toolbar stays visible even while the settings page is scrolled.
         header = QHBoxLayout()
+        header.setSpacing(12)
         logo = QLabel("☾")
-        logo.setStyleSheet("font-size:28pt; color:#c58a34; background:#fff4df; border-radius:14px; padding:1px 13px;")
+        logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        logo.setFixedSize(66, 66)
+        logo.setStyleSheet(
+            "font-size:31pt; color:#c58a34; background:#fff4df; "
+            "border-radius:15px; padding:2px;"
+        )
+
         title_box = QVBoxLayout()
+        title_box.setSpacing(3)
         title = QLabel("Night Light Mini")
-        title.setStyleSheet("font-size:17pt; font-weight:700; color:#1e3552;")
+        title.setStyleSheet("font-size:19pt; font-weight:700; color:#1e3552;")
         subtitle = QLabel("מסנן גוון חם למסך המחשב")
         subtitle.setObjectName("muted")
+        subtitle.setWordWrap(True)
         title_box.addWidget(title)
         title_box.addWidget(subtitle)
+
+        self.maximize_button = QPushButton("הגדל חלון")
+        self.maximize_button.setObjectName("windowSize")
+        self.maximize_button.setToolTip("הגדלה למסך מלא או החזרה לגודל הקודם")
+        self.maximize_button.clicked.connect(self._toggle_maximize)
+
         header.addWidget(logo)
-        header.addSpacing(8)
-        header.addLayout(title_box)
-        header.addStretch(1)
-        root.addLayout(header)
+        header.addLayout(title_box, 1)
+        header.addWidget(self.maximize_button, 0, Qt.AlignmentFlag.AlignVCenter)
+        outer.addLayout(header)
+
+        self.scroll_area = QScrollArea()
+        self.scroll_area.setWidgetResizable(True)
+        self.scroll_area.setFrameShape(QFrame.Shape.NoFrame)
+        self.scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+
+        content = QWidget()
+        content.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        root = QVBoxLayout(content)
+        root.setContentsMargins(3, 8, 12, 10)
+        root.setSpacing(13)
 
         self.status_label = QLabel("המסנן כבוי")
         self.status_label.setObjectName("status")
         self.status_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.status_label.setWordWrap(True)
         root.addWidget(self.status_label)
 
         self.toggle_button = QPushButton("הפעלת מסנן תאורת לילה")
@@ -93,6 +215,7 @@ class NightLightWindow(QMainWindow):
 
         strength = QGroupBox("עוצמת הגוון החם")
         strength_layout = QVBoxLayout(strength)
+        strength_layout.setSpacing(12)
         strength_header = QHBoxLayout()
         strength_header.addWidget(QLabel("חלשה"))
         strength_header.addStretch(1)
@@ -104,6 +227,7 @@ class NightLightWindow(QMainWindow):
         self.strength_slider = QSlider(Qt.Orientation.Horizontal)
         self.strength_slider.setRange(10, 100)
         self.strength_slider.setValue(55)
+        self.strength_slider.setMinimumHeight(32)
         self.strength_slider.valueChanged.connect(self._strength_changed)
         strength_layout.addLayout(strength_header)
         strength_layout.addWidget(self.strength_slider)
@@ -111,10 +235,14 @@ class NightLightWindow(QMainWindow):
 
         schedule = QGroupBox("תזמון אוטומטי")
         schedule_layout = QVBoxLayout(schedule)
+        schedule_layout.setSpacing(11)
         self.schedule_enabled = QCheckBox("הפעל לפי שעות וימים קבועים")
         self.schedule_enabled.toggled.connect(self._save_and_apply_schedule)
         schedule_layout.addWidget(self.schedule_enabled)
+
         times = QGridLayout()
+        times.setHorizontalSpacing(14)
+        times.setVerticalSpacing(10)
         times.addWidget(QLabel("שעת הפעלה"), 0, 0)
         self.start_time = QTimeEdit(QTime(20, 0))
         self.start_time.setDisplayFormat("HH:mm")
@@ -126,18 +254,23 @@ class NightLightWindow(QMainWindow):
         self.end_time.timeChanged.connect(self._save_and_apply_schedule)
         times.addWidget(self.end_time, 0, 3)
         schedule_layout.addLayout(times)
+
         days_label = QLabel("ימי תחילת התזמון:")
         days_label.setObjectName("muted")
         schedule_layout.addWidget(days_label)
         days_row = QHBoxLayout()
+        days_row.setSpacing(10)
         self.day_checks = {}
         for label, day in DAYS:
             check = QCheckBox(label)
             check.setChecked(True)
+            check.setMinimumWidth(42)
             check.toggled.connect(self._save_and_apply_schedule)
             self.day_checks[day] = check
             days_row.addWidget(check)
+        days_row.addStretch(1)
         schedule_layout.addLayout(days_row)
+
         note = QLabel("בתזמון שחוצה את חצות, יום הבחירה הוא יום תחילת הפעולה.")
         note.setObjectName("muted")
         note.setWordWrap(True)
@@ -146,7 +279,9 @@ class NightLightWindow(QMainWindow):
 
         options = QGroupBox("הפעלה ונוחות")
         options_layout = QVBoxLayout(options)
+        options_layout.setSpacing(10)
         self.startup_checkbox = QCheckBox("הפעל את התוכנה אוטומטית בכניסה למחשב")
+        self.startup_checkbox.setWordWrap(True)
         self.startup_checkbox.toggled.connect(self._startup_toggled)
         options_layout.addWidget(self.startup_checkbox)
         shortcut = QPushButton("צור קיצור דרך בשולחן העבודה")
@@ -159,7 +294,30 @@ class NightLightWindow(QMainWindow):
         footer.setAlignment(Qt.AlignmentFlag.AlignCenter)
         footer.setWordWrap(True)
         root.addWidget(footer)
+        root.addStretch(1)
+
+        self.scroll_area.setWidget(content)
+        outer.addWidget(self.scroll_area, 1)
         self.setCentralWidget(central)
+
+    def _toggle_maximize(self):
+        if self.isMaximized():
+            self.showNormal()
+        else:
+            self.showMaximized()
+        self._sync_maximize_button()
+
+    def _sync_maximize_button(self):
+        if hasattr(self, "maximize_button"):
+            if self.isMaximized():
+                self.maximize_button.setText("החזר לגודל רגיל")
+            else:
+                self.maximize_button.setText("הגדל חלון")
+
+    def changeEvent(self, event):  # noqa: N802 - Qt API name
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.WindowStateChange:
+            self._sync_maximize_button()
 
     def _build_tray(self):
         self.tray = QSystemTrayIcon(make_icon(False), self)
@@ -191,6 +349,7 @@ class NightLightWindow(QMainWindow):
         end = QTime.fromString(self.settings.value("end_time", "07:00"), "HH:mm")
         selected_days = self.settings.value("days", "0,1,2,3,4,5,6")
         self.settings.endGroup()
+
         self._saved_enabled = saved_enabled
         self.strength_slider.setValue(max(10, min(100, intensity)))
         self.schedule_enabled.setChecked(schedule_on)
@@ -202,6 +361,7 @@ class NightLightWindow(QMainWindow):
             days = set(range(7))
         for day, check in self.day_checks.items():
             check.setChecked(day in days)
+
         self.startup_checkbox.blockSignals(True)
         self.startup_checkbox.setChecked(is_startup_enabled())
         self.startup_checkbox.blockSignals(False)
@@ -284,7 +444,10 @@ class NightLightWindow(QMainWindow):
         self.toggle_button.setChecked(active)
         if active:
             self.status_label.setText(f"מסנן פעיל · עוצמה {self.strength_slider.value()}%")
-            self.status_label.setStyleSheet("background:#fff2d9; color:#905b12; border-radius:10px; padding:8px 12px; font-weight:600;")
+            self.status_label.setStyleSheet(
+                "background:#fff2d9; color:#905b12; border-radius:10px; "
+                "padding:11px 14px; font-weight:600;"
+            )
             self.toggle_button.setText("כיבוי מסנן תאורת לילה")
             self.toggle_action.setText("כבה מסנן")
         else:
@@ -293,15 +456,25 @@ class NightLightWindow(QMainWindow):
             self.toggle_button.setText("הפעלת מסנן תאורת לילה")
             self.toggle_action.setText("הפעל מסנן")
         self.tray.setIcon(make_icon(active))
-        self.tray.setToolTip("Night Light Mini – המסנן פעיל" if active else "Night Light Mini – המסנן כבוי")
+        self.tray.setToolTip(
+            "Night Light Mini – המסנן פעיל" if active else "Night Light Mini – המסנן כבוי"
+        )
 
     def show_window(self):
-        self.showNormal()
+        # Do not accidentally unmaximize the window when opening it from the tray.
+        if self.isMinimized():
+            self.showNormal()
+        else:
+            self.show()
         self.raise_()
         self.activateWindow()
+        self._sync_maximize_button()
 
     def _tray_activated(self, reason):
-        if reason in (QSystemTrayIcon.ActivationReason.Trigger, QSystemTrayIcon.ActivationReason.DoubleClick):
+        if reason in (
+            QSystemTrayIcon.ActivationReason.Trigger,
+            QSystemTrayIcon.ActivationReason.DoubleClick,
+        ):
             self.show_window()
 
     def closeEvent(self, event):  # noqa: N802 - Qt API name
@@ -312,7 +485,12 @@ class NightLightWindow(QMainWindow):
         else:
             event.ignore()
             self.hide()
-            self.tray.showMessage("Night Light Mini", "התוכנה ממשיכה לפעול ברקע.", QSystemTrayIcon.MessageIcon.Information, 2500)
+            self.tray.showMessage(
+                "Night Light Mini",
+                "התוכנה ממשיכה לפעול ברקע.",
+                QSystemTrayIcon.MessageIcon.Information,
+                2500,
+            )
 
     def exit_app(self):
         self._closing_for_exit = True

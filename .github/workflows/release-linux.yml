@@ -1,4 +1,4 @@
-name: Publish Linux Release 0.01
+name: Publish Linux Release 0.02
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   build-and-release:
-    if: github.event.head_commit.message == 'Trigger Linux release 0.01'
+    if: github.event.head_commit.message == 'Trigger Linux release 0.02'
     name: Build and publish Linux
     runs-on: ubuntu-22.04
     steps:
@@ -41,23 +41,25 @@ jobs:
             --name NightLightMini main.py
           chmod +x dist/NightLightMini
 
-      - name: Publish GitHub Release 0.01
+      - name: Publish GitHub Release 0.02
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.01
-          name: '0.01'
+          tag_name: v0.02
+          name: '0.02'
           target_commitish: main
           body: |
-            Night Light Mini – גרסה 0.01 (Linux)
+            Night Light Mini – גרסה 0.02 (Linux)
+
+            שיפור חלון: גודל פתיחה גדול יותר, אפשרות להגדלה ולהחזרה,
+            שינוי גודל באמצעות גרירת מסגרת החלון וגלילה בין כל ההגדרות.
+            תצוגת הטקסט והפקדים קיבלה מרווחים וגודל קריאים יותר.
 
             קובץ הפעלה ל-Linux Mint Cinnamon בסביבת X11 (Xorg).
             נדרשת סביבת X11; Wayland אינו נתמך בגרסה זו.
-
             ההגדרות נשמרות במחשב המקומי. אין צורך בחיבור לאינטרנט.
-            זוהי גרסת ניסיון ראשונית; יש לבדוק את פעולת המסנן במחשב לפני שימוש קבוע.
           draft: false
           prerelease: true
-          make_latest: false
+          make_latest: true
           fail_on_unmatched_files: true
           overwrite_files: true
           files: dist/NightLightMini
