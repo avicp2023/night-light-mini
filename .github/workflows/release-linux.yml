@@ -1,4 +1,4 @@
-name: Publish Linux Release 0.02
+name: Publish Linux Release 0.03
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   build-and-release:
-    if: github.event.head_commit.message == 'Publish Linux 0.02 final'
+    if: github.event.head_commit.message == 'Publish Linux 0.03'
     name: Build and publish Linux
     runs-on: ubuntu-22.04
     steps:
@@ -22,17 +22,23 @@ jobs:
           python-version: '3.11'
           cache: pip
 
-      - name: Install Linux system libraries
+      - name: Install Linux build and runtime libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y libx11-6 libxext6 libxcb-cursor0 libxkbcommon-x11-0
+          sudo apt-get install -y \
+            libx11-6 libx11-xcb1 libxext6 libxrender1 libgl1 \
+            libxcb1 libxcb-cursor0 libxcb-icccm4 libxcb-image0 \
+            libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 \
+            libxcb-shape0 libxcb-shm0 libxcb-sync1 libxcb-xfixes0 \
+            libxcb-xinerama0 libxcb-xkb1 libxkbcommon0 libxkbcommon-x11-0 \
+            dpkg-dev desktop-file-utils
 
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt pyinstaller pytest
 
-      - name: Run schedule tests
+      - name: Run tests
         run: python -m pytest -q
 
       - name: Build Linux executable
@@ -41,25 +47,38 @@ jobs:
             --name NightLightMini main.py
           chmod +x dist/NightLightMini
 
-      - name: Publish GitHub Release 0.02
+      - name: Build and inspect Debian package
+        run: |
+          bash packaging/linux/build-deb.sh 0.3.0-1
+          dpkg-deb --contents dist/night-light-mini_0.3.0-1_amd64.deb | tee /tmp/deb-contents.txt
+          grep -q '/usr/share/applications/night-light-mini.desktop' /tmp/deb-contents.txt
+          grep -q '/usr/share/icons/hicolor/scalable/apps/night-light-mini.svg' /tmp/deb-contents.txt
+          sh -n packaging/linux/postinst packaging/linux/postrm
+
+      - name: Publish GitHub Release 0.03
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.02
-          name: '0.02'
+          tag_name: v0.03
+          name: '0.03'
           target_commitish: main
           body: |
-            Night Light Mini – גרסה 0.02 (Linux)
+            Night Light Mini – גרסה 0.03 (Linux)
 
-            שיפור חלון: גודל פתיחה גדול יותר, אפשרות להגדלה ולהחזרה,
-            שינוי גודל באמצעות גרירת מסגרת החלון וגלילה בין כל ההגדרות.
-            תצוגת הטקסט והפקדים קיבלה מרווחים וגודל קריאים יותר.
+            שיפורים:
+            - כפתורי + ו־− ברורים ליד שדות השעה.
+            - אפשרות להקליד שעה ישירות בפורמט HH:mm.
+            - חבילת DEB להתקנה דרך מנהל התוכנות.
+            - קיצור דרך בתפריט היישומים וסמל מותקן.
 
-            קובץ הפעלה ל-Linux Mint Cinnamon בסביבת X11 (Xorg).
-            נדרשת סביבת X11; Wayland אינו נתמך בגרסה זו.
-            ההגדרות נשמרות במחשב המקומי. אין צורך בחיבור לאינטרנט.
+            חבילת DEB מיועדת ל-Linux Mint 21/22, Ubuntu 22.04/24.04
+            ולהפצות Debian-based תואמות, בארכיטקטורת amd64.
+            נדרשת סביבת X11 (Xorg). Wayland אינו נתמך בגרסה זו.
+
           draft: false
           prerelease: true
           make_latest: true
           fail_on_unmatched_files: true
           overwrite_files: true
-          files: dist/NightLightMini
+          files: |
+            dist/NightLightMini
+            dist/night-light-mini_0.3.0-1_amd64.deb

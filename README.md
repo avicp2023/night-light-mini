@@ -6,80 +6,91 @@ A small, offline desktop utility that adds a warm amber tint to the screen, with
 
 ### מה התוכנה עושה?
 
-Night Light Mini מציגה שכבת צבע חמה ועדינה מעל שולחן העבודה, כדי להפחית את תחושת האור הכחלחל במסך. אפשר להפעיל ולכבות אותה ידנית, לשנות את העוצמה ולהגדיר שעות וימים להפעלה אוטומטית.
+Night Light Mini מציגה שכבת צבע חמה ועדינה מעל שולחן העבודה. אפשר להפעיל ולכבות אותה ידנית, לשנות את העוצמה ולהגדיר שעות וימים להפעלה אוטומטית.
 
-- כפתור להפעלה ולכיבוי מיידיים.
+- הפעלה וכיבוי מיידיים של מסנן הגוון.
 - בחירת עוצמת הגוון החם.
 - תזמון לפי ימים ושעות, כולל טווח שחוצה את חצות.
 - אייקון במגש המערכת עם תפריט להפעלה, לכיבוי ולפתיחת ההגדרות.
-- סגירת החלון ממזערת את התוכנה למגש המערכת; היציאה מתבצעת דרך תפריט האייקון.
-- אפשרות להפעלה אוטומטית עם הכניסה למחשב וליצירת קיצור דרך בשולחן העבודה.
-- חלון גדול וניתן לשינוי גודל באמצעות גרירת המסגרת, כפתור הגדלה/החזרה, ואזור הגדרות שניתן לגלול.
-- תמיכה במספר מסכים.
+- סגירת החלון ממזערת את התוכנה למגש המערכת.
+- הפעלה אוטומטית עם הכניסה למחשב וקיצור דרך בשולחן העבודה.
+- חלון גדול וניתן לשינוי גודל, עם כפתור הגדלה ואזור הגדרות שניתן לגלול.
+- שינוי שעות באמצעות כפתורי + ו־− או הקלדה ישירה בפורמט 24 שעות (HH:mm).
 - ההגדרות נשמרות במחשב. אין חשבון, שרת, פרסומות או צורך בחיבור לאינטרנט.
 
-### מערכות נתמכות
+### התקנה ב-Linux Mint
 
-- Windows 10 ו-Windows 11.
-- Linux Mint Cinnamon בסביבת X11 (Xorg).
+החל מגרסה 0.03 זמינה גם חבילת Debian להתקנה רגילה:
 
-**חשוב:** הגרסה הראשונה ל-Linux דורשת הפעלה בסביבת X11 ולא Wayland. אם המסנן אינו מצליח להגדיר העברת לחיצות עכבר, הוא לא יופעל כדי שלא יחסום את השימוש במחשב.
+1. הורידו את night-light-mini_0.3.0-1_amd64.deb מעמוד Releases.
+2. לחצו לחיצה כפולה על קובץ ה-DEB.
+3. מנהל התוכנות ייפתח. לחצו על התקנה ואשרו את הסיסמה.
+4. לאחר ההתקנה חפשו בתפריט היישומים Night Light Mini או תאורת לילה.
 
-### התקנה והפעלה
+אפשר להתקין גם דרך המסוף מתוך תיקיית ההורדה:
 
-קבצים מוכנים יפורסמו בעמוד [Releases](https://github.com/avicp2023/night-light-mini/releases).
+~~~bash
+sudo apt install ./night-light-mini_0.3.0-1_amd64.deb
+~~~
 
-**Linux Mint:** הורידו את NightLightMini מעמוד Releases, פתחו מסוף בתיקיית ההורדה והפעילו:
+להסרה דרך מנהל התוכנות חפשו night-light-mini ובחרו הסרה. לחלופין:
+
+~~~bash
+sudo apt remove night-light-mini
+~~~
+
+### תאימות Linux
+
+חבילת ה-DEB מיועדת למחשבי 64-bit מסוג x86-64 ולהפצות מבוססות Debian/Ubuntu המשתמשות ב-APT, ובפרט:
+
+- Linux Mint 21.x ו-22.x.
+- Ubuntu 22.04 LTS ו-24.04 LTS.
+- הפצות Debian-based עם glibc 2.35 ומעלה וחבילות התלויות הנדרשות.
+
+נדרשת סביבת X11 (Xorg); Wayland אינו נתמך בגרסה זו. החבילה אינה מיועדת להתקנה ישירה ב-Fedora, openSUSE או Arch Linux. עבורן נדרשת חבילה ייעודית אחרת, כגון RPM או PKGBUILD.
+
+### קובץ הפעלה נייד
+
+אפשר להוריד גם את NightLightMini מעמוד Releases ולהפעילו ללא התקנה:
 
 ~~~bash
 chmod +x NightLightMini
 ./NightLightMini
 ~~~
 
-**Windows:** הורידו את NightLightMini.exe מעמוד Releases והפעילו בלחיצה כפולה.
+### Windows 10/11
 
-### הפעלה מקוד המקור
-
-נדרשת Python 3.10 ומעלה. מומלץ להשתמש בסביבה וירטואלית:
-
-~~~bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python main.py
-~~~
-
-### מגבלות ידועות
-
-- שכבת הצבע היא מסנן חזותי שמצויר מעל שולחן העבודה; היא אינה משנה את הגדרות הכיול או את חומרת המסך.
-- יישומים מסוימים במסך מלא בלעדי, מסכים מאובטחים או תוכן מוגן עשויים להופיע מעל השכבה או לעקוף אותה.
-- Linux Wayland אינו נתמך בגרסה זו.
-- מסנן גוון חם אינו טיפול רפואי ואינו מבטיח מניעת עייפות עיניים.
+הורידו את NightLightMini.exe מעמוד Releases והפעילו בלחיצה כפולה. בגרסה זו קובץ Windows הוא קובץ נייד, ללא מתקין ייעודי.
 
 ## English
 
 Night Light Mini is a small, offline desktop utility that places a warm amber overlay over the desktop. It offers instant on/off control, adjustable intensity, a weekly schedule, a system-tray menu, desktop shortcuts and optional automatic startup.
 
-The settings window opens at a larger size, can be resized by dragging its edges, includes a maximize/restore button, and keeps all settings accessible in a scrollable area.
+### Linux installation
 
-### Supported systems
+Version 0.03 includes a Debian package for 64-bit x86-64 systems. On Linux Mint 21.x/22.x and Ubuntu 22.04/24.04, download night-light-mini_0.3.0-1_amd64.deb, double-click it and install with the graphical package manager. The application will appear in the desktop applications menu as Night Light Mini.
 
-- Windows 10 and Windows 11.
-- Linux Mint Cinnamon under X11 (Xorg). Wayland is not supported in this version.
+The package requires an X11 (Xorg) session. Wayland, Fedora, openSUSE and Arch Linux are not supported by this DEB package.
 
-### Run from source
+### Portable Linux build
 
-Python 3.10 or newer is required:
+Download NightLightMini from Releases and run:
 
 ~~~bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python main.py
+chmod +x NightLightMini
+./NightLightMini
 ~~~
 
-On Windows, activate the virtual environment with .venv/Scripts/activate and run python main.py.
+### Windows
 
-### Notes
+Download NightLightMini.exe from Releases and run it. It is a portable executable; a Windows installer is not included in this version.
 
-The overlay is a visual tint, not a hardware display calibration tool. Some exclusive full-screen applications, secure desktops and protected video may bypass it. The program works locally and does not need an internet connection.
+## Build the Debian package from source
+
+After building dist/NightLightMini with PyInstaller, run:
+
+~~~bash
+bash packaging/linux/build-deb.sh 0.3.0-1
+~~~
+
+The resulting package is placed in dist/night-light-mini_0.3.0-1_amd64.deb.

@@ -28,7 +28,7 @@ def main() -> int:
     app = QApplication(sys.argv[:1])
     app.setApplicationName("NightLightMini")
     app.setOrganizationName("AvrahamProjects")
-    app.setApplicationVersion("0.02")
+    app.setApplicationVersion("0.03")
     app.setQuitOnLastWindowClosed(False)
 
     data_dir = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation))

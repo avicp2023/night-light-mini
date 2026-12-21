@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
     QApplication, QCheckBox, QGridLayout, QGroupBox, QHBoxLayout, QLabel,
     QMainWindow, QMessageBox, QPushButton, QSlider, QSystemTrayIcon,
     QTimeEdit, QVBoxLayout, QWidget, QMenu, QScrollArea, QFrame,
-    QSizePolicy,
+    QSizePolicy, QAbstractSpinBox,
 )
 
 from .overlay import OverlayManager
@@ -147,9 +147,30 @@ class NightLightWindow(QMainWindow):
                 border:1px solid #d8e1eb;
                 border-radius:8px;
                 padding:7px 9px;
-                min-width:104px;
+                min-width:92px;
                 min-height:38px;
                 font-size:12pt;
+                color:#1e293b;
+            }
+            QPushButton#timeStep {
+                background:#e2ebf5;
+                color:#1f4d78;
+                border:1px solid #c5d4e4;
+                border-radius:8px;
+                padding:0px;
+                min-width:34px;
+                max-width:34px;
+                min-height:38px;
+                max-height:38px;
+                font-size:17pt;
+                font-weight:700;
+            }
+            QPushButton#timeStep:hover {
+                background:#d1e1f0;
+                border-color:#9fb7d0;
+            }
+            QPushButton#timeStep:pressed {
+                background:#bfd3e7;
             }
         """)
 
@@ -247,13 +268,18 @@ class NightLightWindow(QMainWindow):
         self.start_time = QTimeEdit(QTime(20, 0))
         self.start_time.setDisplayFormat("HH:mm")
         self.start_time.timeChanged.connect(self._save_and_apply_schedule)
-        times.addWidget(self.start_time, 0, 1)
+        times.addWidget(self._make_time_control(self.start_time), 0, 1)
         times.addWidget(QLabel("שעת כיבוי"), 0, 2)
         self.end_time = QTimeEdit(QTime(7, 0))
         self.end_time.setDisplayFormat("HH:mm")
         self.end_time.timeChanged.connect(self._save_and_apply_schedule)
-        times.addWidget(self.end_time, 0, 3)
+        times.addWidget(self._make_time_control(self.end_time), 0, 3)
         schedule_layout.addLayout(times)
+
+        time_help = QLabel("אפשר להקליד שעה ישירות בפורמט 24 שעות (HH:mm), או לשנות ב־5 דקות בעזרת + ו־−.")
+        time_help.setObjectName("muted")
+        time_help.setWordWrap(True)
+        schedule_layout.addWidget(time_help)
 
         days_label = QLabel("ימי תחילת התזמון:")
         days_label.setObjectName("muted")
@@ -404,6 +430,45 @@ class NightLightWindow(QMainWindow):
 
     def _selected_days(self):
         return {day for day, check in self.day_checks.items() if check.isChecked()}
+
+    def _make_time_control(self, time_edit: QTimeEdit) -> QWidget:
+        """Create visible +/- minute buttons beside a directly editable time field."""
+        time_edit.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+        time_edit.setKeyboardTracking(False)
+        time_edit.setWrapping(True)
+        time_edit.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        time_edit.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        time_edit.setToolTip("אפשר להקליד שעה ישירות בפורמט 24 שעות HH:mm")
+
+        control = QWidget()
+        layout = QHBoxLayout(control)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(5)
+
+        minus_button = QPushButton("−")
+        minus_button.setObjectName("timeStep")
+        minus_button.setToolTip("הפחת 5 דקות")
+        minus_button.setAccessibleName("הפחת 5 דקות")
+        minus_button.clicked.connect(
+            lambda _checked=False, edit=time_edit: self._adjust_time(edit, -5)
+        )
+
+        plus_button = QPushButton("+")
+        plus_button.setObjectName("timeStep")
+        plus_button.setToolTip("הוסף 5 דקות")
+        plus_button.setAccessibleName("הוסף 5 דקות")
+        plus_button.clicked.connect(
+            lambda _checked=False, edit=time_edit: self._adjust_time(edit, 5)
+        )
+
+        layout.addWidget(minus_button)
+        layout.addWidget(time_edit, 1)
+        layout.addWidget(plus_button)
+        return control
+
+    def _adjust_time(self, time_edit: QTimeEdit, minutes: int) -> None:
+        """Move a time value by a few minutes; QTime wraps across midnight."""
+        time_edit.setTime(time_edit.time().addSecs(minutes * 60))
 
     def _save_and_apply_schedule(self, *_args):
         self._save_settings()

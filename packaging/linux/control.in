@@ -1,0 +1,12 @@
+Package: night-light-mini
+Version: @VERSION@
+Section: utils
+Priority: optional
+Architecture: amd64
+Depends: libc6 (>= 2.35), libgcc-s1, libstdc++6, libx11-6, libx11-xcb1, libxext6, libxrender1, libxcb1, libxcb-cursor0, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, libxcb-randr0, libxcb-render-util0, libxcb-shape0, libxcb-shm0, libxcb-sync1, libxcb-xfixes0, libxcb-xinerama0, libxcb-xkb1, libxkbcommon0, libxkbcommon-x11-0, libgl1
+Maintainer: Avraham Projects
+Homepage: https://github.com/avicp2023/night-light-mini
+Description: Warm screen tint and automatic night mode
+ Night Light Mini adds a warm color overlay to the desktop.
+ It includes manual controls, adjustable intensity, weekly scheduling
+ and a system-tray menu. All settings are stored locally.

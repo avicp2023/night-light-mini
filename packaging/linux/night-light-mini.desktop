@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Night Light Mini
+Name[he]=תאורת לילה - Night Light Mini
+Comment=Warm screen tint and automatic night mode
+Comment[he]=מסנן גוון חם למסך עם תזמון אוטומטי
+Exec=/usr/bin/night-light-mini
+TryExec=/usr/bin/night-light-mini
+Icon=night-light-mini
+Terminal=false
+Categories=Utility;Settings;
+StartupNotify=false
+Keywords=night;blue light;warm screen;filter;
