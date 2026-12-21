@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   build-and-release:
-    if: github.event.head_commit.message == 'Trigger Linux release 0.02'
+    if: github.event.head_commit.message == 'Publish Linux 0.02'
     name: Build and publish Linux
     runs-on: ubuntu-22.04
     steps:
