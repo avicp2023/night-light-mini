@@ -18,31 +18,39 @@ Night Light Mini מציגה שכבת צבע חמה ועדינה מעל שולח�
 - חלון גדול וניתן לשינוי גודל, עם כפתור הגדלה ואזור הגדרות שניתן לגלול.
 - שינוי שעות באמצעות כפתורי + ו־− או הקלדה ישירה בפורמט 24 שעות (HH:mm).
 - בחירת עוצמה מעדכנת גם את אחוז העוצמה בשורת המצב העליונה.
-- בתפריט היישומים מופיעה גם אפשרות נפרדת להסרת התוכנה.
+- בתפריט היישומים מופיעה אפשרות הסרה נפרדת, ובסביבות שולחן עבודה שתומכות בכך גם פעולת הסרה בלחיצה ימנית על סמל התוכנה.
+- מסיר ההתקנה מוחק גם קיצור דרך אישי בשולחן העבודה והפעלה אוטומטית. ההגדרות האישיות נשמרות.
 - ההגדרות נשמרות במחשב. אין חשבון, שרת, פרסומות או צורך בחיבור לאינטרנט.
 
 ### התקנה ב-Linux Mint
 
-החל מגרסה 0.04 זמינה חבילת Debian להתקנה רגילה:
-
-1. הורידו את night-light-mini_0.4.0-1_amd64.deb מעמוד Releases.
-2. לחצו לחיצה כפולה על קובץ ה-DEB.
-3. מנהל התוכנות ייפתח. לחצו על התקנה ואשרו את הסיסמה.
-4. לאחר ההתקנה חפשו בתפריט היישומים Night Light Mini או תאורת לילה.
+הורידו את night-light-mini_0.4.1-1_amd64.deb מעמוד Releases, לחצו עליו לחיצה כפולה והתקינו דרך מנהל התוכנות.
 
 אפשר להתקין גם דרך המסוף מתוך תיקיית ההורדה:
 
 ~~~bash
-sudo apt install ./night-light-mini_0.4.0-1_amd64.deb
+sudo apt install ./night-light-mini_0.4.1-1_amd64.deb
 ~~~
 
-כדי להסיר, חפשו בתפריט היישומים את "הסרת Night Light Mini" ואשרו את הפעולה. לחלופין:
+להסרה דרך התפריט חפשו "הסר את Night Light Mini". בקיצור הדרך הראשי, לחיצה ימנית עשויה להציג גם פעולת הסרה בהתאם לתמיכת תפריט שולחן העבודה.
+
+אפשר להסיר דרך המסוף בכל עת:
 
 ~~~bash
-sudo apt remove night-light-mini
+sudo apt purge night-light-mini
 ~~~
 
-אם החלון נסגר והתוכנה נשארת במגש המערכת, לחיצה נוספת על Night Light Mini בתפריט היישומים תציג את החלון הקיים ולא תפעיל עותק נוסף.
+הסרה זו מסירה את קובצי התוכנה ואת קיצורי הדרך המערכתיים. אם נוצר בעבר קיצור דרך אישי או הוגדרה הפעלה אוטומטית, אפשר לנקות אותם בפקודות:
+
+~~~bash
+rm -f "$HOME/.config/autostart/night-light-mini.desktop"
+rm -f "$HOME/.local/share/applications/night-light-mini.desktop"
+rm -f "$HOME/.local/share/applications/night-light-mini-uninstall.desktop"
+DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || printf '%s/Desktop' "$HOME")"
+rm -f "$DESKTOP_DIR/night-light-mini.desktop" "$HOME/Desktop/night-light-mini.desktop"
+~~~
+
+ההגדרות נשמרות כדי שניתן יהיה להתקין מחדש בלי להגדיר הכול שוב.
 
 ### תאימות Linux
 
@@ -69,11 +77,19 @@ chmod +x NightLightMini
 
 ## English
 
-Night Light Mini is a small, offline desktop utility that places a warm amber overlay over the desktop. It offers instant on/off control, adjustable intensity, a weekly schedule, a system-tray menu, desktop shortcuts and optional automatic startup. Launching it again brings the existing window to the foreground. The Linux Mint package also adds a separate uninstall entry to the applications menu.
+Night Light Mini is a small, offline desktop utility that places a warm amber overlay over the desktop. It offers manual on/off control, adjustable intensity, a weekly schedule, a system-tray menu, desktop shortcuts and optional automatic startup. Launching it again brings the existing window to the foreground.
+
+Version 0.4.1 adds an uninstall action to desktop launchers where supported, plus a separate uninstall entry in the applications menu. The uninstaller removes the package and per-user launchers/autostart entry while preserving preferences.
 
 ### Linux installation
 
-Version 0.04 includes a Debian package for 64-bit x86-64 systems. On Linux Mint 21.x/22.x and Ubuntu 22.04/24.04, download night-light-mini_0.4.0-1_amd64.deb, double-click it and install with the graphical package manager. The applications menu includes both Night Light Mini and a separate Uninstall Night Light Mini entry.
+Download night-light-mini_0.4.1-1_amd64.deb on Linux Mint 21.x/22.x or Ubuntu 22.04/24.04 (64-bit x86-64), double-click it and install with the graphical package manager.
+
+To remove it, choose "הסר את Night Light Mini" from the applications menu, or run:
+
+~~~bash
+sudo apt purge night-light-mini
+~~~
 
 The package requires an X11 (Xorg) session. Wayland, Fedora, openSUSE and Arch Linux are not supported by this DEB package.
 
@@ -89,13 +105,3 @@ chmod +x NightLightMini
 ### Windows
 
 Download NightLightMini.exe from Releases and run it. It is a portable executable; a Windows installer is not included in this version.
-
-## Build the Debian package from source
-
-After building dist/NightLightMini with PyInstaller, run:
-
-~~~bash
-bash packaging/linux/build-deb.sh 0.4.0-1
-~~~
-
-The resulting package is placed in dist/night-light-mini_0.4.0-1_amd64.deb.

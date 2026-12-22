@@ -11,3 +11,10 @@ Terminal=false
 Categories=Utility;Settings;
 StartupNotify=false
 Keywords=night;blue light;warm screen;filter;
+Actions=Uninstall;
+
+[Desktop Action Uninstall]
+Name=הסר את Night Light Mini
+Name[en]=Uninstall Night Light Mini
+Exec=/usr/bin/night-light-mini-uninstall
+Icon=edit-delete

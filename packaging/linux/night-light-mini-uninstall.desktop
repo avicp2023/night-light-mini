@@ -1,13 +1,14 @@
 [Desktop Entry]
 Type=Application
-Name=הסרת Night Light Mini
+Name=הסר את Night Light Mini
 Name[en]=Uninstall Night Light Mini
-Comment=Remove Night Light Mini from this computer
-Comment[he]=הסרת התוכנה מהמחשב
+GenericName=הסרת תוכנה
+Comment=הסרת התוכנה וקיצורי הדרך שלה מהמחשב
 Exec=/usr/bin/night-light-mini-uninstall
 TryExec=/usr/bin/night-light-mini-uninstall
 Icon=edit-delete
 Terminal=false
-Categories=System;Settings;Utility;
+Categories=Utility;
 StartupNotify=true
-Keywords=remove;uninstall;הסרה;
+Keywords=remove;uninstall;הסרה;Night Light Mini;
+NoDisplay=false

@@ -1,4 +1,4 @@
-name: Publish Linux Release 0.04
+name: Publish Linux Release 0.04.1
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   build-and-release:
-    if: github.event.head_commit.message == 'Publish Linux 0.04'
+    if: github.event.head_commit.message == 'Publish Linux 0.04.1'
     name: Build and publish Linux
     runs-on: ubuntu-22.04
     steps:
@@ -51,31 +51,32 @@ jobs:
 
       - name: Build and inspect Debian package
         run: |
-          bash packaging/linux/build-deb.sh 0.4.0-1
-          dpkg-deb --contents dist/night-light-mini_0.4.0-1_amd64.deb | tee /tmp/deb-contents.txt
+          bash packaging/linux/build-deb.sh 0.4.1-1
+          dpkg-deb --contents dist/night-light-mini_0.4.1-1_amd64.deb | tee /tmp/deb-contents.txt
           grep -q '/usr/share/applications/night-light-mini.desktop' /tmp/deb-contents.txt
           grep -q '/usr/share/applications/night-light-mini-uninstall.desktop' /tmp/deb-contents.txt
           grep -q '/usr/bin/night-light-mini-uninstall' /tmp/deb-contents.txt
+          grep -q 'night-light-mini-uninstall' packaging/linux/night-light-mini.desktop
           grep -q '/usr/share/icons/hicolor/scalable/apps/night-light-mini.svg' /tmp/deb-contents.txt
           sh -n packaging/linux/preinst packaging/linux/prerm packaging/linux/postinst packaging/linux/postrm
           sh -n packaging/linux/night-light-mini-uninstall
           desktop-file-validate packaging/linux/night-light-mini.desktop
           desktop-file-validate packaging/linux/night-light-mini-uninstall.desktop
 
-      - name: Publish GitHub Release 0.04
+      - name: Publish GitHub Release 0.04.1
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.04
-          name: '0.04'
+          tag_name: v0.04.1
+          name: '0.04.1'
           target_commitish: main
           body: |
-            Night Light Mini – גרסה 0.04 (Linux)
+            Night Light Mini – גרסה 0.04.1 (Linux)
 
-            תיקונים ושיפורים:
-            - עדכון מיידי של עוצמת המסנן גם בשורת המצב העליונה.
-            - לחיצה נוספת על קיצור הדרך מציגה את החלון הקיים גם כשהתוכנה פועלת ברקע.
-            - תוספת אפשרות נפרדת להסרת התוכנה בתפריט היישומים.
-            - עצירה מסודרת של גרסה קודמת בזמן עדכון או הסרה.
+            תיקונים:
+            - הוספת פעולת הסרה לתפריט הלחיצה הימנית במקומות שתומכים בכך.
+            - הוספת פריט הסרה בולט ונפרד בתפריט היישומים.
+            - מסיר ההתקנה מבצע purge ומסיר גם קיצורי דרך אישיים והפעלה אוטומטית.
+            - ההגדרות האישיות נשמרות, כדי שלא לאבד את העדפות המשתמש בעת התקנה מחדש.
 
             חבילת DEB מיועדת ל-Linux Mint 21/22, Ubuntu 22.04/24.04
             ולהפצות Debian-based תואמות, בארכיטקטורת amd64.
@@ -88,4 +89,4 @@ jobs:
           overwrite_files: true
           files: |
             dist/NightLightMini
-            dist/night-light-mini_0.4.0-1_amd64.deb
+            dist/night-light-mini_0.4.1-1_amd64.deb

@@ -2,31 +2,57 @@
 set -eu
 
 TITLE="הסרת Night Light Mini"
-MESSAGE="האם להסיר את Night Light Mini מהמחשב?\n\nהפעולה תסיר את התוכנה ואת קיצורי הדרך שלה."
+MESSAGE="האם להסיר את Night Light Mini מהמחשב?\n\nהפעולה תסיר את התוכנה, את הפריט שלה בתפריט, את קיצור הדרך בשולחן העבודה ואת ההפעלה האוטומטית. ההגדרות האישיות יישמרו."
 
 if command -v zenity >/dev/null 2>&1; then
     zenity --question --title="$TITLE" --text="$MESSAGE" || exit 0
 elif command -v kdialog >/dev/null 2>&1; then
     kdialog --title "$TITLE" --yesno "$MESSAGE" || exit 0
 else
-    printf '%s\n' "כדי להסיר את התוכנה, פתח מסוף והריץ: sudo apt remove night-light-mini" >&2
+    printf '%s\n' "להסרה מלאה, פתח מסוף והריץ: sudo apt purge night-light-mini" >&2
     exit 1
 fi
 
 if ! command -v pkexec >/dev/null 2>&1; then
     if command -v zenity >/dev/null 2>&1; then
-        zenity --error --title="$TITLE" --text="לא נמצא pkexec. אפשר להסיר דרך המסוף בפקודה: sudo apt remove night-light-mini"
+        zenity --error --title="$TITLE" --text="לא נמצא pkexec. אפשר להסיר דרך המסוף: sudo apt purge night-light-mini"
     fi
     exit 1
 fi
 
-if pkexec /usr/bin/apt-get remove -y night-light-mini; then
+# Save the user's desktop path before apt removes this package's files.
+DESKTOP_DIR=""
+if command -v xdg-user-dir >/dev/null 2>&1; then
+    DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || true)"
+fi
+if [ -z "$DESKTOP_DIR" ]; then
+    DESKTOP_DIR="$HOME/Desktop"
+fi
+
+if ! pkexec /usr/bin/apt-get purge -y night-light-mini; then
     if command -v zenity >/dev/null 2>&1; then
-        zenity --info --title="$TITLE" --text="Night Light Mini הוסרה מהמחשב."
-    fi
-else
-    if command -v zenity >/dev/null 2>&1; then
-        zenity --error --title="$TITLE" --text="ההסרה לא הושלמה. אפשר לנסות דרך המסוף: sudo apt remove night-light-mini"
+        zenity --error --title="$TITLE" --text="ההסרה לא הושלמה. אפשר לנסות דרך המסוף: sudo apt purge night-light-mini"
     fi
     exit 1
 fi
+
+# Remove per-user launchers left by earlier portable or installed copies.
+rm -f \
+    "$HOME/.config/autostart/night-light-mini.desktop" \
+    "$HOME/.local/share/applications/night-light-mini.desktop" \
+    "$HOME/.local/share/applications/night-light-mini-uninstall.desktop" \
+    "$HOME/.local/share/applications/NightLightMini.desktop" \
+    "$DESKTOP_DIR/night-light-mini.desktop" \
+    "$DESKTOP_DIR/Night Light Mini.desktop" \
+    "$HOME/Desktop/night-light-mini.desktop" \
+    "$HOME/Desktop/Night Light Mini.desktop"
+
+if [ -d "$HOME/.local/share/applications" ] && command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database -q "$HOME/.local/share/applications" 2>/dev/null || true
+fi
+
+if command -v zenity >/dev/null 2>&1; then
+    zenity --info --title="$TITLE" --text="Night Light Mini והקיצורים שלה הוסרו מהמחשב. ההגדרות האישיות נשמרו."
+fi
+
+exit 0

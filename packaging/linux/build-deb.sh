@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-VERSION="${1:-0.4.0-1}"
+VERSION="${1:-0.4.1-1}"
 BINARY="${2:-$ROOT_DIR/dist/NightLightMini}"
 PACKAGE_ROOT="$ROOT_DIR/build/debroot"
 OUTPUT_DIR="$ROOT_DIR/dist"
